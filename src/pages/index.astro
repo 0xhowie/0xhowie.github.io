@@ -1,16 +1,12 @@
 ---
-// Tạm thời: kiểm tra global.css (task 2.1). Sẽ thay bằng BaseLayout ở task 2.3.
-import '../styles/global.css';
+// Tạm thời: trang thử global.css + BaseHead (task 2.1–2.2). Sẽ thay bằng BaseLayout ở task 2.3.
+import BaseHead from '../components/BaseHead.astro';
+import { SITE } from '../data/site';
 ---
 
-<html lang="vi">
+<html lang={SITE.lang}>
 	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Windows Security Research</title>
+		<BaseHead />
 	</head>
 	<body>
 		<main class="container">
