@@ -1,0 +1,151 @@
+---
+/**
+ * Layout bài viết: tiêu đề, chuyên mục, ngày, thời gian đọc, tags, ảnh bìa, nội dung.
+ * Dùng trong src/pages/research/[...slug].astro.
+ */
+import BaseLayout from './BaseLayout.astro';
+import { getCategory } from '../data/categories';
+import { readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, category, tags, heroImage, draft } = post.data;
+const categoryInfo = getCategory(category);
+const minutes = readingTime(post);
+
+const dateFormat = new Intl.DateTimeFormat('vi-VN', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={heroImage}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+>
+  <article class="post">
+    <header class="post-header">
+      {draft && <p class="draft-badge">Bản nháp – chỉ hiện khi chạy dev</p>}
+
+      <a href={`/categories/${categoryInfo.slug}/`} class="post-category">{categoryInfo.name}</a>
+
+      <h1 class="post-title">{title}</h1>
+
+      <p class="post-meta muted">
+        <time datetime={pubDate.toISOString()}>{dateFormat.format(pubDate)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{minutes} phút đọc</span>
+        {
+          updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Cập nhật <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time>
+              </span>
+            </>
+          )
+        }
+      </p>
+
+      {
+        tags.length > 0 && (
+          <ul class="post-tags" aria-label="Tags">
+            {tags.map((tag) => (
+              <li class="tag">#{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    {heroImage && <img class="post-hero" src={heroImage} alt="" loading="eager" />}
+
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    max-width: var(--width-content);
+  }
+
+  .post-header {
+    margin-bottom: var(--space-8);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .draft-badge {
+    width: fit-content;
+    margin-bottom: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--radius);
+    color: var(--color-warning);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .post-category {
+    display: block;
+    width: fit-content;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .post-category:hover {
+    text-decoration: underline;
+  }
+
+  .post-title {
+    margin-top: var(--space-2);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    padding: 0.1em 0.6em;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .post-hero {
+    width: 100%;
+    margin-bottom: var(--space-12);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+</style>
