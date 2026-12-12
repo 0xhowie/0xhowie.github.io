@@ -1,5 +1,5 @@
 ---
-title: "Cấu trúc file PE trên Windows"
+title: "Understanding Windows PE File Structure"
 description: "Đi qua từng phần của một file PE: DOS Header, PE Signature, COFF File Header, Optional Header, Data Directories, Section Table, Import và Export Table."
 pubDate: 2026-12-20
 category: windows-internals

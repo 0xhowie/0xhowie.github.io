@@ -1,0 +1,129 @@
+---
+/**
+ * Thẻ tóm tắt một bài viết: chuyên mục, tiêu đề, mô tả, ngày, thời gian đọc.
+ * Dùng ở /research/, trang chuyên mục và trang chủ.
+ */
+import { getCategory } from '../data/categories';
+import { readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  /** Ẩn nhãn chuyên mục (dùng trên trang của chính chuyên mục đó). */
+  hideCategory?: boolean;
+}
+
+const { post, hideCategory = false } = Astro.props;
+const { title, description, pubDate, category, draft } = post.data;
+const categoryInfo = getCategory(category);
+const href = `/research/${post.id}/`;
+
+const dateFormat = new Intl.DateTimeFormat('vi-VN', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<article class="post-card">
+  <p class="card-top">
+    {!hideCategory && <span class="card-category">{categoryInfo.name}</span>}
+    {draft && <span class="card-draft">Nháp</span>}
+  </p>
+
+  <h2 class="card-title">
+    <a href={href}>{title}</a>
+  </h2>
+
+  <p class="card-description">{description}</p>
+
+  <p class="card-meta muted">
+    <time datetime={pubDate.toISOString()}>{dateFormat.format(pubDate)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingTime(post)} phút đọc</span>
+  </p>
+</article>
+
+<style>
+  .post-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .post-card:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface-raised);
+  }
+
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .card-top:empty {
+    display: none;
+  }
+
+  .card-category {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .card-draft {
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--radius);
+    color: var(--color-warning);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .card-title {
+    font-size: var(--text-lg);
+  }
+
+  .card-title a {
+    color: var(--color-text-strong);
+    text-decoration: none;
+  }
+
+  /* Cả thẻ bấm được, nhưng chỉ tiêu đề là link thật (tốt cho screen reader). */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  .card-description {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-card {
+      transition: none;
+    }
+  }
+</style>

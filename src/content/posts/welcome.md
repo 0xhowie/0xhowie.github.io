@@ -1,5 +1,5 @@
 ---
-title: "Xin chào! Blog này nói về điều gì?"
+title: "Welcome to Windows Security Research"
 description: "Lời chào đầu tiên: blog này viết về gì, cho ai đọc và mình sẽ viết theo cách nào."
 pubDate: 2026-12-13
 category: windows-internals

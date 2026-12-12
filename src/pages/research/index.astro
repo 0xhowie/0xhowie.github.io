@@ -1,0 +1,50 @@
+---
+/**
+ * /research/ – danh sách toàn bộ bài đã xuất bản, mới → cũ.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout title="Research" description="Toàn bộ bài nghiên cứu về Windows Internals, Malware Analysis, Vulnerability Research và Security Research.">
+  <header class="page-header">
+    <h1>Research</h1>
+    <p class="muted">{posts.length} bài viết, sắp xếp từ mới đến cũ.</p>
+  </header>
+
+  {
+    posts.length > 0 ? (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="muted">Chưa có bài viết nào. Quay lại sau nhé!</p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-8);
+  }
+
+  .page-header p {
+    margin-top: var(--space-2);
+  }
+
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: var(--width-content);
+    padding: 0;
+    list-style: none;
+  }
+</style>
