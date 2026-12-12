@@ -1,0 +1,384 @@
+/*
+ * Global styles – Windows Security Research
+ * Dark theme only (v1). Xem SPEC.md §7.
+ * Mọi màu được khai báo bằng custom properties trong :root để dễ thêm Light theme sau này.
+ */
+
+/* ---------- 1. Design tokens ---------- */
+
+:root {
+  color-scheme: dark;
+
+  /* Nền & bề mặt */
+  --color-bg: #0f1115;
+  --color-surface: #161a21;
+  --color-surface-raised: #1d222b;
+  --color-border: #2a313c;
+
+  /* Chữ */
+  --color-text: #d8dde4;
+  --color-text-strong: #f2f4f7;
+  --color-text-muted: #9aa3b0;
+
+  /* Nhấn */
+  --color-accent: #6cb6ff;
+  --color-accent-hover: #9ccfff;
+  --color-accent-subtle: rgba(108, 182, 255, 0.12);
+
+  /* Trạng thái (callout, cảnh báo trong bài) */
+  --color-warning: #e3b341;
+  --color-danger: #f47067;
+  --color-success: #57c27a;
+
+  /* Code */
+  --color-code-bg: #12161c;
+  --color-code-inline-bg: #1f2530;
+  --color-code-inline-text: #e6edf3;
+
+  /* Font – font hệ thống, đều hỗ trợ đầy đủ dấu tiếng Việt */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans',
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'SF Mono',
+    Consolas, Menlo, 'Liberation Mono', monospace;
+
+  /* Cỡ chữ (scale ~1.2) */
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
+
+  /* Khoảng cách */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Bố cục */
+  --width-content: 70ch; /* độ rộng đọc của bài viết */
+  --width-page: 72rem; /* khung trang (header, lưới card) */
+  --radius: 6px;
+}
+
+/* ---------- 2. Reset tối thiểu ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* ---------- 3. Nền tảng ---------- */
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  /* Dấu tiếng Việt chồng tầng cần line-height rộng hơn tiếng Anh */
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------- 4. Typography ---------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-text-strong);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--text-3xl); }
+h2 { font-size: var(--text-2xl); }
+h3 { font-size: var(--text-xl); }
+h4 { font-size: var(--text-lg); }
+h5,
+h6 { font-size: var(--text-base); }
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+strong,
+b {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
+small {
+  font-size: var(--text-sm);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin-block: var(--space-12);
+}
+
+/* ---------- 5. Code ---------- */
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* Inline code */
+:not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background-color: var(--color-code-inline-bg);
+  color: var(--color-code-inline-text);
+  overflow-wrap: anywhere;
+}
+
+kbd {
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background-color: var(--color-surface-raised);
+  font-size: 0.85em;
+}
+
+/*
+ * Code block. Shiki (mặc định của Astro) tự gắn màu nền và màu cú pháp
+ * bằng inline style trên <pre class="astro-code">, ở đây chỉ định dạng khung.
+ */
+pre {
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-code-bg);
+  line-height: 1.6;
+  overflow-x: auto;
+  tab-size: 4;
+}
+
+pre > code {
+  display: block;
+  min-width: max-content;
+  font-size: var(--text-sm);
+}
+
+/* ---------- 6. Nội dung bài viết (.prose) ---------- */
+
+.prose {
+  max-width: var(--width-content);
+}
+
+.prose > * + * {
+  margin-top: var(--space-6);
+}
+
+.prose h2 {
+  margin-top: var(--space-12);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.prose h3 {
+  margin-top: var(--space-8);
+}
+
+.prose h4 {
+  margin-top: var(--space-6);
+}
+
+/* Tránh tiêu đề bị header che khi bấm vào mục lục/anchor */
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: var(--space-16);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-6);
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: var(--space-2);
+}
+
+.prose blockquote {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background-color: var(--color-accent-subtle);
+  color: var(--color-text);
+}
+
+.prose blockquote > * + * {
+  margin-top: var(--space-3);
+}
+
+.prose img {
+  margin-inline: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.prose figcaption {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* Bảng: cuộn ngang trên mobile thay vì tràn màn hình */
+.prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background-color: var(--color-surface);
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
+.prose tbody tr:nth-child(even) {
+  background-color: color-mix(in srgb, var(--color-surface) 50%, transparent);
+}
+
+/* ---------- 7. Tiện ích ---------- */
+
+.container {
+  width: 100%;
+  max-width: var(--width-page);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Ẩn khỏi màn hình nhưng vẫn đọc được bằng screen reader */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 8. Responsive ---------- */
+
+@media (max-width: 640px) {
+  :root {
+    --text-base: 1rem;
+    --text-xl: 1.3rem;
+    --text-2xl: 1.6rem;
+    --text-3xl: 1.9rem;
+  }
+
+  .container {
+    padding-inline: var(--space-4);
+  }
+
+  pre {
+    padding: var(--space-3) var(--space-4);
+    /* Code block tràn sát mép màn hình để có thêm chỗ hiển thị */
+    margin-inline: calc(-1 * var(--space-4));
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+}

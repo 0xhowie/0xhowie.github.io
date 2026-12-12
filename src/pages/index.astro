@@ -1,16 +1,37 @@
 ---
+// Tạm thời: kiểm tra global.css (task 2.1). Sẽ thay bằng BaseLayout ở task 2.3.
+import '../styles/global.css';
 ---
 
-<html lang="en">
+<html lang="vi">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Windows Security Research</title>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<main class="container">
+			<article class="prose">
+				<h1>Windows Security Research</h1>
+				<p class="muted">Malware Analysis · Reverse Engineering · Vulnerability Research</p>
+				<p>
+					Trang thử giao diện. <strong>Import Address Table (IAT)</strong> là cấu trúc lưu địa chỉ các hàm được
+					import, ví dụ <code>kernel32!CreateFileW</code>. Xem <a href="#">tài liệu tham khảo</a>.
+				</p>
+				<h2>Tiêu đề cấp 2 – kiểm tra dấu tiếng Việt: ằ ẳ ẵ ặ ỡ ợ</h2>
+				<blockquote><p>Ghi chú: đây là một blockquote.</p></blockquote>
+				<pre><code>{`typedef struct _IMAGE_DOS_HEADER {
+    WORD e_magic;   // "MZ"
+    LONG e_lfanew;  // offset tới PE header
+} IMAGE_DOS_HEADER;`}</code></pre>
+				<table>
+					<thead><tr><th>Trường</th><th>Kích thước</th></tr></thead>
+					<tbody><tr><td><code>e_magic</code></td><td>2 byte</td></tr><tr><td><code>e_lfanew</code></td><td>4 byte</td></tr></tbody>
+				</table>
+			</article>
+		</main>
 	</body>
 </html>
