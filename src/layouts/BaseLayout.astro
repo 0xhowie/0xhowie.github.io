@@ -1,0 +1,82 @@
+---
+/**
+ * Layout gốc cho mọi trang: <html lang>, BaseHead, Header, <main>, Footer.
+ * Props được chuyển thẳng xuống BaseHead (title, description, image, ...).
+ */
+import type { ComponentProps } from 'astro/types';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
+
+type Props = ComponentProps<typeof BaseHead>;
+
+const headProps = Astro.props;
+---
+
+<html lang={SITE.lang}>
+  <head>
+    <BaseHead {...headProps} />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+    <div class="layout">
+      <Header />
+      <div class="page-column">
+        <main id="main-content" class="container site-main">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+    </div>
+  </body>
+</html>
+
+<style>
+  /* Desktop: sidebar trái cố định + cột nội dung. Mobile: xếp chồng. */
+  .layout {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .page-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .site-main {
+    flex: 1;
+    padding-top: var(--space-12);
+  }
+
+  @media (max-width: 768px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-main {
+      padding-top: var(--space-8);
+    }
+  }
+
+  /* Link "bỏ qua" cho người dùng bàn phím: ẩn đến khi được focus */
+  .skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius);
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+</style>

@@ -1,16 +1,10 @@
 ---
-// Tạm thời: trang thử global.css + BaseHead (task 2.1–2.2). Sẽ thay bằng BaseLayout ở task 2.3.
-import BaseHead from '../components/BaseHead.astro';
-import { SITE } from '../data/site';
+// Tạm thời: trang thử giao diện (task 2.1–2.3). Trang chủ thật làm ở task 4.2.
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang={SITE.lang}>
-	<head>
-		<BaseHead />
-	</head>
-	<body>
-		<main class="container">
-			<article class="prose">
+<BaseLayout>
+	<article class="prose">
 				<h1>Windows Security Research</h1>
 				<p class="muted">Malware Analysis · Reverse Engineering · Vulnerability Research</p>
 				<p>
@@ -28,6 +22,4 @@ import { SITE } from '../data/site';
 					<tbody><tr><td><code>e_magic</code></td><td>2 byte</td></tr><tr><td><code>e_lfanew</code></td><td>4 byte</td></tr></tbody>
 				</table>
 			</article>
-		</main>
-	</body>
-</html>
+</BaseLayout>

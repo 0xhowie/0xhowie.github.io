@@ -1,0 +1,255 @@
+---
+/**
+ * Sidebar bên trái: tên site + menu dạng nút xếp dọc.
+ * Desktop (> 768px): cố định bên trái, cao bằng màn hình.
+ * Mobile (<= 768px): thu thành thanh trên cùng, menu mở bằng nút ☰.
+ * Không có JavaScript thì menu luôn hiển thị (progressive enhancement).
+ */
+import { SITE, NAV_ITEMS } from '../data/site';
+
+const currentPath = Astro.url.pathname;
+
+/** Trang chủ chỉ active khi đúng "/", các mục khác active cho cả trang con. */
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="sidebar">
+  <div class="sidebar-top">
+    <a href="/" class="site-title">
+      <span class="site-title-prompt" aria-hidden="true">&gt;_</span>
+      <span>{SITE.title}</span>
+    </a>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      aria-label="Mở menu"
+      hidden
+    >
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <p class="site-tagline">{SITE.tagline}</p>
+
+  <nav id="site-nav" class="site-nav" aria-label="Điều hướng chính">
+    <ul>
+      {
+        NAV_ITEMS.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['nav-button', { active: isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>('.sidebar');
+  const toggle = sidebar?.querySelector<HTMLButtonElement>('.nav-toggle');
+
+  if (sidebar && toggle) {
+    // Có JS: hiện nút ☰ và bật chế độ thu gọn trên mobile.
+    toggle.hidden = false;
+    sidebar.dataset.js = 'true';
+
+    const setOpen = (open: boolean) => {
+      sidebar.dataset.navOpen = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(sidebar.dataset.navOpen !== 'true');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && sidebar.dataset.navOpen === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    height: 100vh;
+    padding: var(--space-8) var(--space-6);
+    overflow-y: auto;
+    border-right: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .site-title {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    color: var(--color-text-strong);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .site-title:hover {
+    color: var(--color-text-strong);
+  }
+
+  .site-title-prompt {
+    flex-shrink: 0;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .site-tagline {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  /* ----- Menu dạng nút ----- */
+
+  .site-nav {
+    margin-top: var(--space-4);
+  }
+
+  .site-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-button {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-button:hover {
+    border-color: var(--color-text-muted);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-strong);
+  }
+
+  .nav-button.active {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent);
+  }
+
+  /* ----- Nút ☰ (chỉ dùng trên mobile) ----- */
+
+  .nav-toggle {
+    display: none;
+    flex-shrink: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .nav-toggle-bar {
+    display: block;
+    height: 2px;
+    border-radius: 1px;
+    background-color: var(--color-text);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      z-index: 10;
+      height: auto;
+      padding: var(--space-3) var(--space-4);
+      overflow: visible;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .site-title {
+      font-size: var(--text-base);
+    }
+
+    .site-tagline {
+      display: none;
+    }
+
+    .site-nav {
+      margin-top: 0;
+    }
+
+    /* Chỉ thu gọn khi JS đã chạy; không có JS thì menu luôn hiện. */
+    .sidebar[data-js='true'] .nav-toggle {
+      display: flex;
+    }
+
+    .sidebar[data-js='true'] .site-nav {
+      display: none;
+      padding-bottom: var(--space-2);
+    }
+
+    .sidebar[data-js='true'][data-nav-open='true'] .site-nav {
+      display: block;
+    }
+
+    /* ☰ → ✕ khi mở */
+    .sidebar[data-nav-open='true'] .nav-toggle-bar:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .sidebar[data-nav-open='true'] .nav-toggle-bar:nth-child(2) {
+      opacity: 0;
+    }
+    .sidebar[data-nav-open='true'] .nav-toggle-bar:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-button,
+    .nav-toggle-bar {
+      transition: none;
+    }
+  }
+</style>
