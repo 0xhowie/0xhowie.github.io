@@ -1,25 +1,194 @@
 ---
-// Tạm thời: trang thử giao diện (task 2.1–2.3). Trang chủ thật làm ở task 4.2.
+/**
+ * Trang chủ: hero (tên, tagline, giới thiệu ngắn), bài mới nhất, 4 chuyên mục. Xem SPEC.md §6.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import CategoryCard from '../components/CategoryCard.astro';
+import { SITE, SOCIAL_LINKS } from '../data/site';
+import { CATEGORY_LIST } from '../data/categories';
+import { getPublishedPosts } from '../lib/posts';
+
+/** Số bài hiện ở mục "Bài viết mới nhất". */
+const LATEST_COUNT = 3;
+
+const posts = await getPublishedPosts();
+const latest = posts.slice(0, LATEST_COUNT);
+const countOf = (slug: string) => posts.filter((post) => post.data.category === slug).length;
+const github = SOCIAL_LINKS.find((link) => link.label === 'GitHub');
 ---
 
 <BaseLayout>
-	<article class="prose">
-				<h1>Windows Security Research</h1>
-				<p class="muted">Malware Analysis · Reverse Engineering · Vulnerability Research</p>
-				<p>
-					Trang thử giao diện. <strong>Import Address Table (IAT)</strong> là cấu trúc lưu địa chỉ các hàm được
-					import, ví dụ <code>kernel32!CreateFileW</code>. Xem <a href="#">tài liệu tham khảo</a>.
-				</p>
-				<h2>Tiêu đề cấp 2 – kiểm tra dấu tiếng Việt: ằ ẳ ẵ ặ ỡ ợ</h2>
-				<blockquote><p>Ghi chú: đây là một blockquote.</p></blockquote>
-				<pre><code>{`typedef struct _IMAGE_DOS_HEADER {
-    WORD e_magic;   // "MZ"
-    LONG e_lfanew;  // offset tới PE header
-} IMAGE_DOS_HEADER;`}</code></pre>
-				<table>
-					<thead><tr><th>Trường</th><th>Kích thước</th></tr></thead>
-					<tbody><tr><td><code>e_magic</code></td><td>2 byte</td></tr><tr><td><code>e_lfanew</code></td><td>4 byte</td></tr></tbody>
-				</table>
-			</article>
+  <section class="hero">
+    <p class="hero-prompt mono" aria-hidden="true">$ whoami</p>
+    <h1 class="hero-title">{SITE.title}</h1>
+    <p class="hero-tagline">{SITE.tagline}</p>
+    <p class="hero-intro">
+      Chào bạn, mình là {SITE.author}. Đây là nơi mình ghi lại những gì tìm hiểu được về cách Windows
+      hoạt động bên dưới, cách malware lợi dụng nó, và những thực nghiệm nhỏ trong lab.
+    </p>
+    <div class="hero-actions">
+      <a href="/research/" class="button button-primary">Đọc bài viết</a>
+      {
+        github && (
+          <a href={github.href} class="button" target="_blank" rel="noopener noreferrer me">
+            GitHub
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="latest-heading">
+    <div class="section-header">
+      <h2 id="latest-heading">Bài viết mới nhất</h2>
+      {posts.length > LATEST_COUNT && <a href="/research/" class="section-link">Xem tất cả →</a>}
+    </div>
+    {
+      latest.length > 0 ? (
+        <ul class="post-list">
+          {latest.map((post) => (
+            <li>
+              <PostCard post={post} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="muted">Chưa có bài viết nào. Quay lại sau nhé!</p>
+      )
+    }
+  </section>
+
+  <section class="home-section" aria-labelledby="categories-heading">
+    <div class="section-header">
+      <h2 id="categories-heading">Chuyên mục</h2>
+    </div>
+    <ul class="category-grid">
+      {
+        CATEGORY_LIST.map((category) => (
+          <li>
+            <CategoryCard category={category} count={countOf(category.slug)} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </BaseLayout>
+
+<style>
+  /* ----- Hero ----- */
+
+  .hero {
+    max-width: var(--width-content);
+    padding-bottom: var(--space-12);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .hero-prompt {
+    color: var(--color-success);
+    font-size: var(--text-sm);
+  }
+
+  .hero-title {
+    margin-top: var(--space-2);
+  }
+
+  .hero-tagline {
+    margin-top: var(--space-3);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .hero-intro {
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .button {
+    display: inline-block;
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    color: var(--color-text-strong);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .button:hover {
+    border-color: var(--color-text-muted);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-strong);
+  }
+
+  .button-primary {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent);
+  }
+
+  .button-primary:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  /* ----- Sections ----- */
+
+  .home-section {
+    margin-top: var(--space-12);
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    max-width: 52rem;
+    margin-bottom: var(--space-6);
+  }
+
+  .section-header h2 {
+    font-size: var(--text-xl);
+  }
+
+  .section-link {
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: var(--width-content);
+    padding: 0;
+    list-style: none;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+    max-width: 52rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button {
+      transition: none;
+    }
+  }
+</style>

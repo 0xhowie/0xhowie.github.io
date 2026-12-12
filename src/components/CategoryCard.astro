@@ -1,0 +1,76 @@
+---
+/**
+ * Thẻ chuyên mục: tên, mô tả, số bài. Dùng ở /categories/ và trang chủ.
+ */
+import type { Category } from '../data/categories';
+
+interface Props {
+  category: Category;
+  count: number;
+}
+
+const { category, count } = Astro.props;
+---
+
+<article class="category-card">
+  <h2 class="category-name">
+    <a href={`/categories/${category.slug}/`}>{category.name}</a>
+  </h2>
+  <p class="category-description">{category.description}</p>
+  <p class="category-count mono">{count} bài viết</p>
+</article>
+
+<style>
+  .category-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .category-card:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface-raised);
+  }
+
+  .category-name {
+    font-size: var(--text-lg);
+  }
+
+  .category-name a {
+    color: var(--color-text-strong);
+    text-decoration: none;
+  }
+
+  /* Cả thẻ bấm được; chỉ tên chuyên mục là link thật. */
+  .category-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  .category-description {
+    flex: 1;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .category-count {
+    color: var(--color-accent);
+    font-size: 0.8rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-card {
+      transition: none;
+    }
+  }
+</style>

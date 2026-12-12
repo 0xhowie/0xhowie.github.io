@@ -1,0 +1,80 @@
+---
+/**
+ * /categories/<slug>/ – bài đã xuất bản thuộc một chuyên mục.
+ * Tạo trang cho cả 4 chuyên mục, kể cả khi chưa có bài (link từ sidebar/thẻ không bị 404).
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { CATEGORY_LIST, type Category } from '../../data/categories';
+import { getPostsByCategory } from '../../lib/posts';
+
+export const getStaticPaths = (() =>
+  CATEGORY_LIST.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const posts = await getPostsByCategory(category.slug);
+---
+
+<BaseLayout title={category.name} description={category.description}>
+  <header class="page-header">
+    <a href="/categories/" class="back-link">← Tất cả chuyên mục</a>
+    <h1>{category.name}</h1>
+    <p class="muted">{category.description}</p>
+  </header>
+
+  {
+    posts.length > 0 ? (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <PostCard post={post} hideCategory />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="muted">Chuyên mục này chưa có bài viết. Quay lại sau nhé!</p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-8);
+  }
+
+  .page-header h1 {
+    margin-top: var(--space-2);
+  }
+
+  .page-header p {
+    max-width: var(--width-content);
+    margin-top: var(--space-2);
+  }
+
+  .back-link {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--color-accent);
+  }
+
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: var(--width-content);
+    padding: 0;
+    list-style: none;
+  }
+</style>
