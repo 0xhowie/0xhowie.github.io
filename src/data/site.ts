@@ -33,6 +33,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Trang chủ', href: '/' },
   { label: 'Research', href: '/research/' },
   { label: 'Chuyên mục', href: '/categories/' },
-  { label: 'Projects', href: '/projects/' },
+  { label: 'Tài nguyên', href: '/resources/' },
   { label: 'Giới thiệu', href: '/about/' },
 ];
