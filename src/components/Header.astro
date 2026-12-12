@@ -19,8 +19,11 @@ function isActive(href: string): boolean {
 <header class="sidebar">
   <div class="sidebar-top">
     <a href="/" class="site-title">
-      <span class="site-title-prompt" aria-hidden="true">&gt;_</span>
-      <span>{SITE.title}</span>
+      <img class="site-logo" src="/favicon.svg" alt="" width="40" height="40" />
+      <span class="site-name">
+        <span class="site-name-line">Windows Security</span>
+        <span class="site-name-line">Research</span>
+      </span>
     </a>
 
     <button
@@ -108,13 +111,10 @@ function isActive(href: string): boolean {
   }
 
   .site-title {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
     color: var(--color-text-strong);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    line-height: 1.3;
     text-decoration: none;
   }
 
@@ -122,11 +122,25 @@ function isActive(href: string): boolean {
     color: var(--color-text-strong);
   }
 
-  .site-title-prompt {
+  /* Logo cao bằng 2 dòng tên → khối logo + chữ cân đối */
+  .site-logo {
     flex-shrink: 0;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.9em;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9px;
+  }
+
+  .site-name {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .site-name-line:last-child {
+    color: var(--color-text-muted);
+    font-weight: 500;
   }
 
   .site-tagline {
@@ -208,7 +222,17 @@ function isActive(href: string): boolean {
       border-bottom: 1px solid var(--color-border);
     }
 
-    .site-title {
+    .site-logo {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 7px;
+    }
+
+    /* Mobile: tên site trên một dòng cho gọn thanh trên cùng */
+    .site-name {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: 0.3em;
       font-size: var(--text-base);
     }
 
