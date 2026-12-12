@@ -1,0 +1,90 @@
+---
+/**
+ * /about/ – giới thiệu tác giả, hướng tìm hiểu, cách viết, liên hệ (gộp Contact). Xem SPEC.md §6.
+ * Lưu ý SPEC §9: không nhắc tên công ty, khách hàng hay dự án Red Team.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, SOCIAL_LINKS } from '../data/site';
+import { CATEGORY_LIST } from '../data/categories';
+
+const interests = [
+  'Windows Internals: cấu trúc PE, cơ chế nạp chương trình và DLL, quản lý bộ nhớ',
+  'Reverse Engineering và Malware Analysis',
+  'Vulnerability Research: phân tích CVE, patch diffing',
+  'Explainable AI trong phát hiện malware',
+];
+---
+
+<BaseLayout title="Giới thiệu" description={`Giới thiệu về ${SITE.author} và blog ${SITE.title}.`}>
+  <article class="prose about">
+    <h1>Giới thiệu</h1>
+
+    <p>Chào bạn, mình là <strong>{SITE.author}</strong>.</p>
+
+    <p>
+      Mình làm về bảo mật và dành phần lớn thời gian rảnh để tìm hiểu xem Windows thực sự hoạt động thế nào ở bên
+      dưới: một file <code>.exe</code> được nạp vào bộ nhớ ra sao, DLL được tìm và liên kết thế nào, và malware lợi
+      dụng những cơ chế đó để làm gì.
+    </p>
+
+    <p>
+      Blog này là nơi mình ghi lại những gì đã tìm hiểu được. Mỗi bài thường bắt đầu từ một câu hỏi cụ thể, đi qua
+      phần lý thuyết, rồi kiểm chứng lại bằng debugger hoặc vài dòng Python trong lab. Mình viết để tự hiểu cho kỹ, và
+      hy vọng nó cũng có ích cho ai đang đi cùng con đường.
+    </p>
+
+    <p>
+      Ngoài Windows, mình còn quan tâm đến việc dùng machine learning trong phát hiện malware, nên thỉnh thoảng blog
+      cũng sẽ có vài bài về chủ đề đó.
+    </p>
+
+    <h2>Mình đang tìm hiểu</h2>
+    <ul>
+      {interests.map((item) => <li>{item}</li>)}
+    </ul>
+
+    <h2>Về blog</h2>
+    <p>
+      Nội dung được chia thành {CATEGORY_LIST.length} chuyên mục:{' '}
+      {CATEGORY_LIST.map((category, index) => (
+        <>
+          {index > 0 && (index === CATEGORY_LIST.length - 1 ? ' và ' : ', ')}
+          <a href={`/categories/${category.slug}/`}>{category.name}</a>
+        </>
+      ))}. Bài viết bằng tiếng Việt, thuật ngữ kỹ thuật và code giữ nguyên tiếng Anh để bạn dễ tra cứu. Tài liệu
+      và công cụ mình dùng được tổng hợp ở trang <a href="/resources/">Tài nguyên</a>.
+    </p>
+    <p>
+      Mọi phân tích đều thực hiện trong môi trường lab cô lập, chỉ dùng mẫu lành tính hoặc mẫu được phép phân tích,
+      và chỉ công bố thông tin an toàn để chia sẻ.
+    </p>
+
+    <h2>Liên hệ</h2>
+    <p>
+      Nếu bạn thấy chỗ nào sai, có câu hỏi hoặc chỉ đơn giản muốn trao đổi, cứ liên hệ mình qua:
+    </p>
+    <ul class="contact-list">
+      {
+        SOCIAL_LINKS.map((link) => (
+          <li>
+            <a href={link.href} target="_blank" rel="noopener noreferrer me">
+              {link.label}
+            </a>
+            <span class="muted mono"> {link.href.replace(/^https?:\/\//, '')}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .contact-list {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .contact-list .mono {
+    font-size: var(--text-sm);
+  }
+</style>
