@@ -54,6 +54,9 @@ const headProps = Astro.props;
   @media (max-width: 768px) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
+      /* Thanh trên cùng chỉ cao vừa nội dung; phần còn lại dành cho nội dung trang.
+         Thiếu dòng này, trang ngắn (vd. 404) sẽ kéo giãn thanh trên cùng. */
+      grid-template-rows: auto 1fr;
     }
 
     .site-main {
