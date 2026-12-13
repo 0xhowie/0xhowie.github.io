@@ -1,0 +1,45 @@
+# Build Astro và deploy lên GitHub Pages khi push lên `main`.
+# Theo hướng dẫn chính thức: https://docs.astro.build/en/guides/deploy/github/
+# Yêu cầu: repo Settings → Pages → Build and deployment → Source: "GitHub Actions". Xem SPEC.md §8.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Cho phép chạy tay từ tab Actions trên GitHub.
+  workflow_dispatch:
+
+# Quyền tối thiểu: đọc source, ghi Pages, token OIDC cho deploy-pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Chỉ một lần deploy chạy tại một thời điểm; lần push mới hủy lần đang chờ, không hủy lần đang deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Cài dependencies (npm, phát hiện từ package-lock.json), chạy `npm run build`, upload dist/.
+      - name: Install, build and upload
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
